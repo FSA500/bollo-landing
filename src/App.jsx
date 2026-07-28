@@ -1,180 +1,267 @@
+import { useState } from 'react'
 import './App.css'
 
-function Stars({ n = 5 }) {
-  return <span className="stars">{'★'.repeat(n)}</span>
-}
-
-const STEPS = [
-  { n: '1', title: 'Vi samler nye anmeldelser', body: 'Vi kontakter dine tilfredse kunder og guider dem til at skrive en anmeldelse på den rigtige platform.' },
-  { n: '2', title: 'Vi svarer for dig',          body: 'Alle anmeldelser — positive, neutrale og negative — besvares professionelt i dit brands tone of voice.' },
-  { n: '3', title: 'Du klatrer i rankingen',     body: 'Aktive profiler med høje ratings sender dig til toppen af Google Maps og AI-søgninger inden for 6 måneder.' },
-]
-
-const INDUSTRIES = [
-  'Restauranter', 'Hoteller', 'Klinikker', 'Webshops',
-  'Tandlæger', 'Fitnesscenter', 'Ejendomsmæglere', 'Caféer',
-  'Autoværksteder', 'Advokatfirmaer', 'Frisører', 'Rengøring',
+/* ── Data ─────────────────────────────────────────── */
+const NAV_LINKS = [
+  { label: 'Løsningen',           href: '#losningen'  },
+  { label: 'Hvorfor anmeldelser?', href: '#hvorfor'   },
+  { label: 'Sådan virker det',    href: '#saadan'     },
+  { label: 'Pris',                href: '#pris'       },
+  { label: 'FAQ',                 href: '#faq'        },
+  { label: 'Kontakt',             href: '#kontakt'    },
 ]
 
 const PAIN_POINTS = [
-  'Du har ikke tid til at svare på anmeldelser',
-  'Negative anmeldelser sidder ubesvaret i dagevis',
-  'Dine konkurrenter ligger over dig på Google Maps',
-  'Du ved ikke, hvad dine kunder egentlig synes',
-  'Du mister kunder, fordi din profil ser forældet ud',
+  'Kunder efterlader sjældent anmeldelser af sig selv — selv når de er tilfredse',
+  'Kritiske anmeldelser bliver ikke besvaret, og det skader tilliden til din virksomhed',
+  'Utilfredse kunder opdages for sent — efter de har skrevet negativt online',
+  'Konkurrenter opbygger et stærkere omdømme og tiltrækker dine potentielle kunder',
+  'Personalet har ikke tid eller viden til at håndtere anmeldelser professionelt',
 ]
 
+const STEPS = [
+  {
+    n: '01',
+    title: 'Flere ægte anmeldelser',
+    body: 'Vi hjælper dig med systematisk at indsamle ægte anmeldelser fra dine tilfredse kunder på Google Maps og Trustpilot — på en måde der føles naturlig og ubesværet for kunden.',
+  },
+  {
+    n: '02',
+    title: 'Personlig svarhåndtering',
+    body: 'Alle anmeldelser — positive, neutrale og negative — besvares professionelt og i dit brands tone of voice. Aldrig generiske skabelonsvar.',
+  },
+  {
+    n: '03',
+    title: 'Tidlig opdagelse af utilfredse kunder',
+    body: 'Vores feedbacksystem identificerer utilfredse kunder, inden de skriver negativt offentligt. Du kontaktes direkte, så du kan løse problemet i tide.',
+  },
+  {
+    n: '04',
+    title: 'QR-kode materialer',
+    body: 'Vi leverer skræddersyede QR-kode materialer til dine fysiske lokationer, så det er nemt for kunder at efterlade en anmeldelse på stedet.',
+  },
+]
+
+const HOW_PHASES = [
+  {
+    phase: 'Fase 1',
+    title: 'Vi lærer dit brand at kende',
+    body: 'I onboarding-fasen kortlægger vi din virksomheds tone of voice, dine værdier og din kundetype — så alle svar lyder som dig, ikke som en robot.',
+  },
+  {
+    phase: 'Fase 2',
+    title: 'Strømlining af feedback',
+    body: 'Vi opsætter dine anmeldelsesflows og QR-materialer, og begynder at indsamle feedback fra dine kunder på en struktureret og skalerbar måde.',
+  },
+  {
+    phase: 'Fase 3',
+    title: 'Løbende reputation management',
+    body: 'Herefter kører det på autopilot. Vi overvåger, svarer, indsamler og rapporterer løbende — mens du fokuserer på din forretning.',
+  },
+]
+
+const PRICE_FEATURES = [
+  'Google Maps & Trustpilot håndtering',
+  'Personaliserede svar på alle anmeldelser',
+  'Varsling ved utilfredse kunder',
+  'QR-kode materialer til dine lokationer',
+  'Månedlige rapporter og fremgangstal',
+  'Ingen krav om ny software eller træning',
+  'Dedikeret dansk support',
+]
+
+const FAQ_ITEMS = [
+  {
+    q: 'Kræver det ny software eller integration?',
+    a: 'Nej. Bollo kræver ingen ny software, apps eller teknisk opsætning. Du giver os adgang til dine eksisterende profiler, og vi klarer resten. Din hverdag ændrer sig ikke.',
+  },
+  {
+    q: 'Er anmeldelserne 100% ægte?',
+    a: 'Ja, altid. Alle anmeldelser kommer fra dine rigtige kunder. Vi faciliterer processen og gør det nemt for dem at dele deres oplevelse — men vi fabricerer aldrig anmeldelser.',
+  },
+  {
+    q: 'Hvilke platforme dækker I?',
+    a: 'Vi dækker Google Maps og Trustpilot som standard. For virksomheder inden for hotel, restaurant og turisme kan TripAdvisor tilføjes.',
+  },
+  {
+    q: 'Hvordan opdager I utilfredse kunder, inden de skriver negativt?',
+    a: 'Vores feedbacksystem kontakter dine kunder, inden de når til de offentlige platforme. Registreres utilfredshed, kontakter vi dig direkte, så du kan handle hurtigt.',
+  },
+  {
+    q: 'Lyder svarene som os — eller som standard-skabeloner?',
+    a: 'De lyder som jer. I onboarding-fasen lærer vi jeres brand, tone og sprog at kende. Hvert svar er skræddersyet — og vores kunder bekræfter, at de ikke kan skelne det fra et svar de selv ville have skrevet.',
+  },
+  {
+    q: 'Hvad koster det ved flere lokationer?',
+    a: 'Grundprisen er 2.995 kr./md. per lokation ekskl. moms. Vi tilbyder attraktive mængderabatter fra 2 lokationer og opefter. Kontakt os for et tilpasset tilbud.',
+  },
+]
+
+/* ── FAQ accordion ─────────────────────────────────── */
+function FaqItem({ q, a }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <div className={`faq-item${open ? ' faq-open' : ''}`}>
+      <button className="faq-q" onClick={() => setOpen(o => !o)}>
+        <span>{q}</span>
+        <span className="faq-icon">{open ? '−' : '+'}</span>
+      </button>
+      {open && <div className="faq-a">{a}</div>}
+    </div>
+  )
+}
+
+/* ── App ──────────────────────────────────────────── */
 export default function App() {
+  const [menuOpen, setMenuOpen] = useState(false)
+
   return (
     <>
-      {/* ── Navbar ── */}
+      {/* ══ NAVBAR ══ */}
       <nav className="nb">
         <div className="nb-inner">
-          <a href="#" className="nb-logo">Bollo<sup>®</sup></a>
-          <a href="#kontakt" className="nb-cta">Book gratis demo</a>
+          <a href="#" className="nb-logo">Bollo</a>
+
+          <div className={`nb-links${menuOpen ? ' nb-links-open' : ''}`}>
+            {NAV_LINKS.map(l => (
+              <a key={l.href} href={l.href} className="nb-link" onClick={() => setMenuOpen(false)}>
+                {l.label}
+              </a>
+            ))}
+          </div>
+
+          <div className="nb-right">
+            <a href="#kontakt" className="nb-cta">Gratis gennemgang</a>
+            <button className="nb-hamburger" onClick={() => setMenuOpen(o => !o)} aria-label="Menu">
+              <span /><span /><span />
+            </button>
+          </div>
         </div>
       </nav>
 
       {/* ══ HERO ══ */}
       <section className="hero">
-        <div className="hero-left">
-          <div className="hero-eyebrow">
-            <span className="live-dot" />
-            Reputation Management
-          </div>
-
+        <div className="hero-inner">
+          <div className="hero-tag">Reputation Management · Danmark</div>
           <h1 className="hero-h1">
-            Få 5 stjerner.<br />
-            Bliv fundet.<br />
-            Få flere kunder.
+            Flere anmeldelser.<br />
+            Stærkere omdømme.<br />
+            Flere kunder.
           </h1>
-
           <p className="hero-sub">
-            Bollo svarer på dine anmeldelser, samler nye og sørger for, at din virksomhed ligger øverst i søgningerne — helt uden du løfter en finger.
+            Bollo hjælper din virksomhed med at få ægte anmeldelser på Google Maps og Trustpilot
+            — og svarer professionelt på alle anmeldelser i dit brands navn.
           </p>
-
-          <div className="hero-actions">
-            <a href="#kontakt" className="btn-dark">Book gratis demo</a>
-            <a href="#kontakt" className="btn-ghost">
-              <img className="btn-avatar" src="https://framerusercontent.com/images/hfneFL6CHBi5BnNvCeOaqU9HqE4.png" alt="" />
-              <span className="btn-ghost-text">
-                <span className="btn-ghost-main">Chat i 15 minutter</span>
-                <span className="btn-ghost-sub"><span className="live-dot" />Vælg et tidspunkt</span>
-              </span>
-            </a>
+          <div className="hero-ctas">
+            <a href="#kontakt" className="btn-primary">Få en gratis gennemgang</a>
+            <a href="#kontakt" className="btn-outline">Tal med os i 15 minutter</a>
+          </div>
+          <div className="hero-trust">
+            <span className="trust-item">✓&ensp;Ingen ny software</span>
+            <span className="trust-sep">·</span>
+            <span className="trust-item">✓&ensp;Dansk virksomhed</span>
+            <span className="trust-sep">·</span>
+            <span className="trust-item">✓&ensp;Rabat ved flere lokationer</span>
           </div>
 
-          <div className="hero-platforms">
-            Virker på&ensp;
-            <span className="plat-chip">Google Maps</span>
-            <span className="plat-chip">Trustpilot</span>
-            <span className="plat-chip">TripAdvisor</span>
-          </div>
-        </div>
-
-        <div className="hero-right">
-          {/* Review card 1 */}
-          <div className="rv rv-main">
-            <div className="rv-top">
-              <span className="rv-dot" style={{ background: '#4285F4' }} />
-              <span className="rv-plat">Google Maps</span>
-              <span className="rv-time">2 min. siden</span>
+          {/* Hero visual — review mockup */}
+          <div className="hero-visual">
+            <div className="rv-mock">
+              <div className="rv-mock-header">
+                <div className="rv-mock-dot" style={{ background: '#4285F4' }} />
+                <span className="rv-mock-plat">Google Maps</span>
+                <span className="rv-mock-score">4.9 ★★★★★</span>
+              </div>
+              <div className="rv-mock-review">
+                <div className="rv-mock-stars">★★★★★</div>
+                <p className="rv-mock-text">"Fantastisk oplevelse — de svarede straks på min anmeldelse, meget professionelt!"</p>
+                <span className="rv-mock-name">Mette J. · 3 min. siden</span>
+              </div>
+              <div className="rv-mock-resp">
+                <span className="rv-mock-resp-label">Svar fra ejeren</span>
+                <p className="rv-mock-resp-text">Tusind tak, Mette! Det varmer os virkelig at høre — vi glæder os til at se dig igen snart 🙏</p>
+              </div>
             </div>
-            <Stars />
-            <p className="rv-text">"Fantastisk service og super mad — vi kommer helt sikkert tilbage!"</p>
-            <p className="rv-author">Mette J.</p>
-            <div className="rv-resp">
-              <div className="rv-resp-label">Svar fra ejeren · Bollo</div>
-              <p className="rv-resp-text">Tusind tak, Mette! Det varmer vores hjerter at læse 🌟 Vi glæder os til at se dig igen.</p>
+            <div className="rv-mock rv-mock-tp">
+              <div className="rv-mock-header">
+                <div className="rv-mock-dot" style={{ background: '#00B67A' }} />
+                <span className="rv-mock-plat">Trustpilot</span>
+                <span className="rv-mock-score">4.8 ★★★★★</span>
+              </div>
+              <div className="rv-mock-review">
+                <div className="rv-mock-stars">★★★★★</div>
+                <p className="rv-mock-text">"Super god service og hurtig opfølgning. Klart anbefalet!"</p>
+                <span className="rv-mock-name">Thomas K. · 1 time siden</span>
+              </div>
             </div>
-          </div>
-
-          {/* Review card 2 */}
-          <div className="rv rv-secondary">
-            <div className="rv-top">
-              <span className="rv-dot" style={{ background: '#00B67A' }} />
-              <span className="rv-plat">Trustpilot</span>
-              <span className="rv-time">14 min. siden</span>
-            </div>
-            <Stars />
-            <p className="rv-text">"Hurtig levering og top kvalitet. Klart anbefalet!"</p>
-            <p className="rv-author">Thomas K.</p>
-          </div>
-
-          {/* Floating badge */}
-          <div className="rv-badge">
-            <span className="rv-badge-num">+47%</span>
-            <span className="rv-badge-sub">flere anmeldelser<br />på 30 dage</span>
           </div>
         </div>
       </section>
 
-      {/* ══ STATS BAR ══ */}
-      <div className="stats-bar">
-        <div className="stats-inner">
-          {[
-            { n: '3×',    l: 'Flere anmeldelser på 90 dage' },
-            { n: 'Top 5', l: 'Google Maps inden 6 måneder'  },
-            { n: '24/7',  l: 'Professionelle svar altid'     },
-          ].map((s, i) => (
-            <div key={i} className="stat-item">
-              <span className="stat-n">{s.n}</span>
-              <span className="stat-l">{s.l}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* ══ PLATFORMS ══ */}
-      <section className="sec" id="platforme">
+      {/* ══ PAIN POINTS ══ */}
+      <section className="sec sec-light" id="losningen">
         <div className="sec-inner">
           <div className="sec-head">
-            <span className="eyebrow">Vi arbejder på</span>
-            <h2 className="sec-h2">Dine kunder er her.<br />Nu er du det også.</h2>
-            <p className="sec-p">Bollo styrer din tilstedeværelse på de tre platforme, der betyder mest for lokale virksomheder i Danmark.</p>
+            <span className="eyebrow">Kender du problemerne?</span>
+            <h2 className="sec-h2">De fleste virksomheder taber kunder<br />på dårlig anmeldelseshåndtering</h2>
           </div>
-          <div className="plat-grid">
-            {[
-              { name: 'Google Maps', score: '4.9', dot: '#4285F4', desc: 'Lokal søgning og kort. Dine kunder finder dig her først — og her dømmer de dig.' },
-              { name: 'Trustpilot',  score: '4.8', dot: '#00B67A', desc: 'Verdens mest kendte anmeldelsesplatform. Høje ratings giver øjeblikkelig troværdighed.' },
-              { name: 'TripAdvisor', score: '4.7', dot: '#34A853', desc: 'Afgørende for restauranter, hoteller og turistvirksomheder i hele verden.' },
-            ].map((p, i) => (
-              <div key={i} className="plat-card">
-                <div className="plat-card-top">
-                  <span className="plat-dot" style={{ background: p.dot }} />
-                  <span className="plat-name">{p.name}</span>
-                </div>
-                <div className="plat-rating">
-                  <Stars />
-                  <span className="plat-score">{p.score}</span>
-                </div>
-                <p className="plat-desc">{p.desc}</p>
+          <div className="pain-list">
+            {PAIN_POINTS.map((p, i) => (
+              <div key={i} className="pain-row">
+                <span className="pain-x">✕</span>
+                <span className="pain-txt">{p}</span>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ══ PAIN POINTS ══ */}
-      <section className="sec sec-surface" id="problem">
+      {/* ══ SOLUTION STEPS ══ */}
+      <section className="sec" id="losningen-steps">
         <div className="sec-inner">
-          <div className="pain-layout">
-            <div className="pain-left">
-              <span className="eyebrow">Genkender du dette?</span>
-              <h2 className="sec-h2 left">Du ved godt, at anmeldelser er vigtige.<br />Men du har aldrig tid.</h2>
-            </div>
-            <div className="pain-right">
-              {PAIN_POINTS.map((p, i) => (
-                <div key={i} className="pain-row">
-                  <span className="pain-x">✕</span>
-                  <span className="pain-txt">{p}</span>
-                </div>
-              ))}
-              <div className="pain-sol">
-                <span className="pain-sol-main">Bollo løser alt dette for dig —</span>
-                <span className="pain-sol-sub">uden at du skal gøre noget som helst.</span>
+          <div className="sec-head">
+            <span className="eyebrow">Løsningen</span>
+            <h2 className="sec-h2">Alt hvad du har brug for —<br />ét samlet sted</h2>
+            <p className="sec-p">Bollo overtager hele anmeldelsesprocessen fra start til slut. Du fokuserer på din forretning, vi klarer resten.</p>
+          </div>
+          <div className="steps-grid">
+            {STEPS.map((s, i) => (
+              <div key={i} className="step-card">
+                <span className="step-n">{s.n}</span>
+                <h3 className="step-title">{s.title}</h3>
+                <p className="step-body">{s.body}</p>
               </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ══ COMPARISON ══ */}
+      <section className="sec sec-light" id="hvorfor">
+        <div className="sec-inner">
+          <div className="sec-head">
+            <span className="eyebrow">Hvorfor anmeldelser?</span>
+            <h2 className="sec-h2">Kunder — og AI — vælger<br />den med flest gode anmeldelser</h2>
+            <p className="sec-p">Når potentielle kunder søger efter en restaurant, klinik eller butik, er det anmeldelser og rating der afgør valget — ikke din hjemmeside.</p>
+          </div>
+          <div className="comp-layout">
+            <div className="comp-card comp-bad">
+              <div className="comp-label comp-label-bad">Din konkurrent</div>
+              <div className="comp-stars">★★★★★</div>
+              <div className="comp-count">4.9 · 312 anmeldelser</div>
+              <p className="comp-reason">Vises øverst på Google Maps. Anbefales af AI. Tiltrækker nye kunder automatisk.</p>
             </div>
+            <div className="comp-vs">VS</div>
+            <div className="comp-card comp-good">
+              <div className="comp-label comp-label-good">Din virksomhed i dag</div>
+              <div className="comp-stars comp-stars-low">★★★☆☆</div>
+              <div className="comp-count">3.4 · 18 anmeldelser</div>
+              <p className="comp-reason">Vises ikke på første side. Overset af AI. Potentielle kunder vælger konkurrenten.</p>
+            </div>
+          </div>
+          <div className="comp-cta">
+            <p className="comp-cta-text">Med Bollo vender det billede — inden for 6 måneder.</p>
+            <a href="#kontakt" className="btn-primary">Kom i gang i dag</a>
           </div>
         </div>
       </section>
@@ -184,60 +271,79 @@ export default function App() {
         <div className="sec-inner">
           <div className="sec-head">
             <span className="eyebrow">Sådan virker det</span>
-            <h2 className="sec-h2">3 trin. Ingen besvær.<br />Store resultater.</h2>
+            <h2 className="sec-h2">Fra opstart til resultater<br />på under 30 dage</h2>
           </div>
-          <div className="how-grid">
-            {STEPS.map((s, i) => (
-              <div key={i} className="how-card">
-                <div className="how-num">{s.n}</div>
-                <h3 className="how-title">{s.title}</h3>
-                <p className="how-body">{s.body}</p>
+          <div className="phases-list">
+            {HOW_PHASES.map((p, i) => (
+              <div key={i} className="phase-row">
+                <div className="phase-left">
+                  <span className="phase-label">{p.phase}</span>
+                  <h3 className="phase-title">{p.title}</h3>
+                </div>
+                <p className="phase-body">{p.body}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ══ INDUSTRIES ══ */}
-      <section className="sec sec-surface" id="brancher">
+      {/* ══ PRICING ══ */}
+      <section className="sec sec-light" id="pris">
         <div className="sec-inner">
           <div className="sec-head">
-            <span className="eyebrow">Brancher</span>
-            <h2 className="sec-h2">Uanset hvad du driver,<br />hjælper vi dig.</h2>
-            <p className="sec-p">Bollo er skabt til alle lokale virksomheder med kunder, der efterlader — eller burde efterlade — anmeldelser.</p>
+            <span className="eyebrow">Pris</span>
+            <h2 className="sec-h2">Én fast månedlig pris.<br />Ingen skjulte omkostninger.</h2>
           </div>
-          <div className="ind-grid">
-            {INDUSTRIES.map((ind, i) => (
-              <div key={i} className="ind-pill">{ind}</div>
-            ))}
+          <div className="price-layout">
+            <div className="price-card">
+              <div className="price-top">
+                <span className="price-plan">Standard</span>
+                <div className="price-amount">
+                  <span className="price-num">2.995</span>
+                  <span className="price-unit">kr./md.<br /><small>per lokation, ekskl. moms</small></span>
+                </div>
+              </div>
+              <ul className="price-features">
+                {PRICE_FEATURES.map((f, i) => (
+                  <li key={i} className="price-feat">
+                    <span className="price-check">✓</span>
+                    {f}
+                  </li>
+                ))}
+              </ul>
+              <a href="#kontakt" className="btn-primary btn-full">Book gratis gennemgang</a>
+              <p className="price-note">Ingen binding · Opsig med 1 måneds varsel</p>
+            </div>
+            <div className="price-info">
+              <h3 className="price-info-title">Har du flere lokationer?</h3>
+              <p className="price-info-body">Vi tilbyder attraktive mængderabatter fra 2 lokationer og opefter. Kontakt os for et tilpasset tilbud til din kæde eller franchise.</p>
+              <a href="#kontakt" className="btn-outline price-info-btn">Få et tilpasset tilbud</a>
+              <div className="price-platforms">
+                <div className="pp-item">
+                  <span className="pp-dot" style={{ background: '#4285F4' }} />
+                  Google Maps
+                </div>
+                <div className="pp-item">
+                  <span className="pp-dot" style={{ background: '#00B67A' }} />
+                  Trustpilot
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* ══ ABOUT ══ */}
-      <section className="sec" id="om-bollo">
+      {/* ══ FAQ ══ */}
+      <section className="sec" id="faq">
         <div className="sec-inner">
-          <div className="about-layout">
-            <div className="about-left">
-              <span className="eyebrow">Om Bollo</span>
-              <h2 className="sec-h2 left">Vi tager os af dit omdømme, så du kan tage dig af din forretning.</h2>
-              <p className="sec-p left">Bollo er en dansk service, der specialiserer sig i online reputation management. Vi håndterer alt fra anmeldelsesindsamling til professionelle svar — tilpasset din branche og dine kunder.</p>
-            </div>
-            <div className="about-right">
-              <div className="about-stats">
-                {[
-                  { n: 'Top 5', l: 'Google Maps inden 6 måneder' },
-                  { n: '3×',    l: 'Flere anmeldelser'            },
-                  { n: '24/7',  l: 'Vi er altid på'               },
-                  { n: '100%',  l: 'Dansk support'                 },
-                ].map((s, i) => (
-                  <div key={i} className="about-stat">
-                    <span className="about-stat-n">{s.n}</span>
-                    <span className="about-stat-l">{s.l}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
+          <div className="sec-head">
+            <span className="eyebrow">FAQ</span>
+            <h2 className="sec-h2">Ofte stillede spørgsmål</h2>
+          </div>
+          <div className="faq-list">
+            {FAQ_ITEMS.map((item, i) => (
+              <FaqItem key={i} q={item.q} a={item.a} />
+            ))}
           </div>
         </div>
       </section>
@@ -245,30 +351,69 @@ export default function App() {
       {/* ══ CONTACT ══ */}
       <section className="sec sec-dark" id="kontakt">
         <div className="sec-inner">
-          <div className="cta-layout">
-            <div className="cta-left">
-              <span className="eyebrow light">Kom i gang</span>
-              <h2 className="sec-h2 light">Klar til at få<br />5-stjernede anmeldelser?</h2>
-              <p className="sec-p light">Book en gratis og uforpligtende demo. Vi viser dig præcist, hvad Bollo kan gøre for din virksomhed — ingen binding, ingen skjulte omkostninger.</p>
-            </div>
-            <div className="cta-right">
-              <a href="mailto:hej@bollo.dk" className="btn-white">Book en gratis demo</a>
-              <a href="tel:+4500000000" className="btn-ghost-dark">Ring til os</a>
-              <div className="cta-chips">
-                {['Svar inden 24 timer', 'Ingen bindingsperiode', 'Dansk support'].map((t, i) => (
-                  <span key={i} className="cta-chip">{t}</span>
-                ))}
+          <div className="contact-layout">
+            <div className="contact-left">
+              <span className="eyebrow light">Kontakt</span>
+              <h2 className="sec-h2 light">Få en gratis<br />gennemgang af<br />dit omdømme</h2>
+              <p className="sec-p light">Vi gennemgår din nuværende tilstedeværelse på Google Maps og Trustpilot, og fortæller dig præcis hvad der skal til for at forbedre din rating og synlighed.</p>
+              <div className="contact-trust">
+                <div className="ct-item"><span className="ct-check">✓</span> Svar inden 24 timer</div>
+                <div className="ct-item"><span className="ct-check">✓</span> Ingen forpligtelse</div>
+                <div className="ct-item"><span className="ct-check">✓</span> Dansk support</div>
               </div>
             </div>
+            <form className="contact-form" onSubmit={e => e.preventDefault()}>
+              <div className="form-row">
+                <div className="form-group">
+                  <label className="form-label">Navn</label>
+                  <input className="form-input" type="text" placeholder="Dit fulde navn" />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Virksomhed</label>
+                  <input className="form-input" type="text" placeholder="Virksomhedens navn" />
+                </div>
+              </div>
+              <div className="form-row">
+                <div className="form-group">
+                  <label className="form-label">Email</label>
+                  <input className="form-input" type="email" placeholder="din@email.dk" />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Telefon</label>
+                  <input className="form-input" type="tel" placeholder="+45 00 00 00 00" />
+                </div>
+              </div>
+              <div className="form-group">
+                <label className="form-label">Foretrukne kontaktdage</label>
+                <div className="form-days">
+                  {['Man', 'Tir', 'Ons', 'Tor', 'Fre'].map(d => (
+                    <label key={d} className="form-day">
+                      <input type="checkbox" />
+                      <span>{d}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+              <button type="submit" className="btn-primary btn-full">Send besked</button>
+            </form>
           </div>
         </div>
       </section>
 
-      {/* ── Footer ── */}
+      {/* ══ FOOTER ══ */}
       <footer className="ft">
         <div className="ft-inner">
-          <a href="#" className="nb-logo">Bollo<sup>®</sup></a>
-          <span className="ft-copy">© 2026 Bollo · hej@bollo.dk</span>
+          <div className="ft-left">
+            <a href="#" className="nb-logo ft-logo">Bollo</a>
+            <p className="ft-cvr">CVR DK38531034</p>
+            <a href="mailto:hej@bollo.dk" className="ft-email">hej@bollo.dk</a>
+          </div>
+          <div className="ft-links">
+            <a href="#" className="ft-link">Privatlivspolitik</a>
+            <a href="#" className="ft-link">Cookiepolitik</a>
+            <a href="#" className="ft-link">Handelsbetingelser</a>
+          </div>
+          <p className="ft-copy">© 2026 Bollo. Alle rettigheder forbeholdes.</p>
         </div>
       </footer>
     </>
